@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cotizador Lavado</title>
+    <style>
+        body { font-family: -apple-system, sans-serif; background: #f0f2f5; padding: 15px; margin: 0; display: flex; justify-content: center; }
+        .card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); width: 100%; max-width: 380px; }
+        h2 { text-align: center; color: #1a73e8; margin: 0 0 15px 0; font-size: 22px; }
+        .input-row { display: flex; gap: 8px; margin-bottom: 12px; }
+        .input-group { flex: 1; }
+        label { display: block; font-size: 11px; font-weight: bold; color: #666; margin-bottom: 4px; text-transform: uppercase; }
+        input { width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-size: 18px; box-sizing: border-box; outline: none; }
+        input:focus { border-color: #1a73e8; }
+        button { width: 100%; padding: 14px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-bottom: 8px; -webkit-appearance: none; }
+        .btn-add { background: #1a73e8; color: white; }
+        .btn-reset { background: #ffeded; color: #d93025; border: 1px solid #ffcfcf; }
+        .resumen { background: #f8f9fa; padding: 12px; border-radius: 10px; margin-top: 15px; border: 1px solid #eef0f2; }
+        .total-sqft { font-size: 15px; color: #444; margin-bottom: 5px; font-weight: 500; }
+        .price { font-size: 34px; font-weight: 800; color: #1e8e3e; text-align: center; margin: 5px 0; }
+        .tarifa-badge { text-align: center; font-size: 13px; color: #777; margin-bottom: 10px; font-style: italic; }
+        .lista { font-size: 13px; color: #888; max-height: 100px; overflow-y: auto; border-top: 1px solid #ddd; padding-top: 8px; margin-top: 10px; }
+        .item-lista { padding: 4px 0; border-bottom: 1px solid #eee; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>Cotizador Pro</h2>
+    <div class="input-row">
+        <div class="input-group">
+            <label>Largo (ft)</label>
+            <input type="number" id="largo" placeholder="0" inputmode="decimal">
+        </div>
+        <div class="input-group">
+            <label>Ancho (ft)</label>
+            <input type="number" id="ancho" placeholder="0" inputmode="decimal">
+        </div>
+    </div>
+    <button class="btn-add" onclick="sumar()">+ AGREGAR MEDIDA</button>
+    <button class="btn-reset" onclick="limpiar()">RESETEAR TODO</button>
+    <div class="resumen">
+        <div class="total-sqft">Total Acumulado: <span id="sqft">0</span> sqft</div>
+        <div class="tarifa-badge">Tarifa aplicada: <span id="tarifa">$0.20</span>/ft²</div>
+        <div class="price" id="total">$75.00</div>
+        <div id="historial" class="lista"></div>
+    </div>
+</div>
+<script>
+    let totalSqft = 0;
+    function sumar() {
+        const lInp = document.getElementById('largo');
+        const aInp = document.getElementById('ancho');
+        const l = parseFloat(lInp.value);
+        const a = parseFloat(aInp.value);
+        if (l > 0 && a > 0) {
+            const area = l * a;
+            totalSqft += area;
+            const hist = document.getElementById('historial');
+            hist.innerHTML = `<div class="item-lista">Medida: ${l}x${a} = ${area.toFixed(2)} ft²</div>` + hist.innerHTML;
+            actualizar();
+            lInp.value = '';
+            aInp.value = '';
+            lInp.focus();
+        }
+    }
+    function actualizar() {
+        let t = 0.20;
+        if (totalSqft > 2000) t = 0.14;
+        else if (totalSqft > 1500) t = 0.16;
+        else if (totalSqft > 1000) t = 0.18;
+        else if (totalSqft > 500) t = 0.19;
+        let p = totalSqft * t;
+        if (p < 75) p = 75;
+        document.getElementById('sqft').innerText = totalSqft.toLocaleString(undefined, {minimumFractionDigits: 2});
+        document.getElementById('tarifa').innerText = '$' + t.toFixed(2);
+        document.getElementById('total').innerText = '$' + p.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    }
+    function limpiar() {
+        totalSqft = 0;
+        document.getElementById('historial').innerHTML = '';
+        document.getElementById('sqft').innerText = '0';
+        document.getElementById('tarifa').innerText = '$0.20';
+        document.getElementById('total').innerText = '$75.00';
+        document.getElementById('largo').value = '';
+        document.getElementById('ancho').value = '';
+    }
+</script>
+</body>
+</html>
